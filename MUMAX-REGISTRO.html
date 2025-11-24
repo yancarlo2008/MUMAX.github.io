@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AxolotlTrack - Sistema de Registro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --axolotl-pink: #FFB6C1;
+            --axolotl-dark-pink: #FF69B4;
+            --axolotl-purple: #9370DB;
+            --axolotl-blue: #87CEEB;
+            --axolotl-teal: #20B2AA;
+            --axolotl-light: #F0F8FF;
+            --axolotl-dark: #2F4F4F;
+            --axolotl-gills: #FF1493;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Quicksand', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--axolotl-light) 0%, var(--axolotl-blue) 100%);
+            color: var(--axolotl-dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path fill="%23FFB6C1" opacity="0.2" d="M30,50 C30,65 45,75 50,75 C55,75 70,65 70,50 C70,35 55,25 50,25 C45,25 30,35 30,50 Z"/></svg>');
+            background-size: 200px;
+            opacity: 0.3;
+            z-index: -1;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--axolotl-pink) 0%, var(--axolotl-purple) 100%);
+            color: white;
+            padding: 25px 0;
+            text-align: center;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: "";
+            position: absolute;
+            top: -50px;
+            left: -50px;
+            width: 150px;
+            height: 150px;
+            background: var(--axolotl-gills);
+            border-radius: 50%;
+            opacity: 0.2;
+        }
+        
+        header::after {
+            content: "";
+            position: absolute;
+            bottom: -30px;
+            right: -30px;
+            width: 120px;
+            height: 120px;
+            background: var(--axolotl-teal);
+            border-radius: 50%;
+            opacity: 0.2;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .axolotl-icon {
+            display: inline-block;
+            margin: 0 15px;
+            font-size: 2rem;
+            transform: translateY(5px);
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            margin-bottom: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .card h2 {
+            color: var(--axolotl-purple);
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px dashed var(--axolotl-pink);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+        }
+        
+        .card h2::before {
+            content: "●";
+            color: var(--axolotl-gills);
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--axolotl-dark);
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--axolotl-pink);
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: rgba(255, 255, 255, 0.8);
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--axolotl-purple);
+            box-shadow: 0 0 0 3px rgba(147, 112, 219, 0.2);
+        }
+        
+        button {
+            background: linear-gradient(135deg, var(--axolotl-pink) 0%, var(--axolotl-purple) 100%);
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, var(--axolotl-teal) 0%, #20c997 100%);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #FF6B6B 0%, #FF8E8E 100%);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, #FFA726 0%, #FFB74D 100%);
+        }
+        
+        .profile-image-container {
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .profile-image {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--axolotl-pink);
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .profile-image:hover {
+            border-color: var(--axolotl-purple);
+            transform: scale(1.05);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .worker-list {
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        /* Scrollbar personalizado */
+        .worker-list::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .worker-list::-webkit-scrollbar-track {
+            background: rgba(255, 182, 193, 0.2);
+            border-radius: 10px;
+        }
+        
+        .worker-list::-webkit-scrollbar-thumb {
+            background: var(--axolotl-pink);
+            border-radius: 10px;
+        }
+        
+        .worker-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 182, 193, 0.3);
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.7);
+        }
+        
+        .worker-item:hover {
+            background: rgba(255, 182, 193, 0.2);
+            transform: translateX(5px);
+        }
+        
+        .worker-item.active {
+            background: rgba(147, 112, 219, 0.15);
+            border-left: 4px solid var(--axolotl-purple);
+        }
+        
+        .worker-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 15px;
+            border: 2px solid var(--axolotl-pink);
+        }
+        
+        .worker-info h3 {
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+            color: var(--axolotl-dark);
+        }
+        
+        .worker-info p {
+            color: var(--axolotl-teal);
+            font-size: 0.9rem;
+        }
+        
+        .worker-actions {
+            margin-left: auto;
+            display: flex;
+            gap: 8px;
+        }
+        
+        .worker-actions button {
+            padding: 8px 12px;
+            font-size: 0.8rem;
+            border-radius: 8px;
+        }
+        
+        .attendance-section {
+            margin-top: 20px;
+        }
+        
+        .attendance-controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .attendance-controls button {
+            flex: 1;
+        }
+        
+        .attendance-history {
+            max-height: 200px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .attendance-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 15px;
+            border-bottom: 1px solid rgba(255, 182, 193, 0.3);
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .total-hours {
+            text-align: right;
+            font-weight: bold;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px dashed var(--axolotl-pink);
+            color: var(--axolotl-purple);
+        }
+        
+        .alert {
+            padding: 12px 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border-left: 4px solid;
+        }
+        
+        .alert-success {
+            background-color: rgba(32, 178, 170, 0.2);
+            color: #1a7a75;
+            border-left-color: var(--axolotl-teal);
+        }
+        
+        .alert-danger {
+            background-color: rgba(255, 107, 107, 0.2);
+            color: #c44545;
+            border-left-color: #FF6B6B;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--axolotl-teal);
+        }
+        
+        .empty-state::before {
+            content: "⚪";
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        /* Estilos para la ventana de trabajador individual */
+        .worker-window {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 900px;
+            max-height: 90vh;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 25px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            overflow-y: auto;
+            display: none;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        .worker-window.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translate(-50%, -48%); }
+            to { opacity: 1; transform: translate(-50%, -50%); }
+        }
+        
+        .worker-window-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 25px;
+            background: linear-gradient(135deg, var(--axolotl-pink) 0%, var(--axolotl-purple) 100%);
+            color: white;
+            border-radius: 25px 25px 0 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .worker-window-header::before {
+            content: "";
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            width: 100px;
+            height: 100px;
+            background: var(--axolotl-gills);
+            border-radius: 50%;
+            opacity: 0.2;
+        }
+        
+        .worker-window-header h2 {
+            margin: 0;
+            font-size: 1.8rem;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+        }
+        
+        .close-button {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .close-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+        
+        .worker-window-content {
+            padding: 25px;
+        }
+        
+        .worker-detail-container {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 25px;
+        }
+        
+        @media (max-width: 768px) {
+            .worker-detail-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .worker-detail-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        
+        .worker-detail-avatar {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 20px;
+            border: 5px solid var(--axolotl-pink);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .worker-detail-stats {
+            margin-top: 25px;
+            width: 100%;
+        }
+        
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--axolotl-light) 0%, var(--axolotl-blue) 100%);
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--axolotl-purple);
+        }
+        
+        .stat-label {
+            color: var(--axolotl-teal);
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+        
+        .manual-time-form {
+            background: rgba(255, 255, 255, 0.7);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 182, 193, 0.3);
+        }
+        
+        .time-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .manual-time-form button {
+            width: 100%;
+        }
+        
+        .detail-attendance-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .detail-attendance-controls button {
+            flex: 1;
+            padding: 16px;
+            font-size: 1.1rem;
+        }
+        
+        .detail-attendance-history {
+            max-height: 350px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .detail-attendance-item {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            padding: 12px 15px;
+            border-bottom: 1px solid rgba(255, 182, 193, 0.3);
+            align-items: center;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+        
+        .detail-attendance-header {
+            font-weight: bold;
+            background: rgba(147, 112, 219, 0.1);
+            color: var(--axolotl-purple);
+        }
+        
+        .status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .status.completed {
+            background-color: rgba(32, 178, 170, 0.2);
+            color: var(--axolotl-teal);
+        }
+        
+        .status.pending {
+            background-color: rgba(255, 182, 193, 0.3);
+            color: var(--axolotl-dark-pink);
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(47, 79, 79, 0.7);
+            z-index: 999;
+            display: none;
+            backdrop-filter: blur(5px);
+        }
+        
+        .overlay.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .axolotl-decoration {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 100px;
+            height: 60px;
+            background: var(--axolotl-pink);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            z-index: 1;
+        }
+        
+        .axolotl-decoration::before, .axolotl-decoration::after {
+            content: "";
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: var(--axolotl-gills);
+            border-radius: 50%;
+            top: 15px;
+        }
+        
+        .axolotl-decoration::before {
+            left: 15px;
+        }
+        
+        .axolotl-decoration::after {
+            right: 15px;
+        }
+        
+        .gills {
+            position: absolute;
+            top: 25px;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+        }
+        
+        .gill {
+            width: 8px;
+            height: 20px;
+            background: var(--axolotl-gills);
+            border-radius: 4px;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="axolotl-decoration">
+        <div class="gills">
+            <div class="gill"></div>
+            <div class="gill"></div>
+            <div class="gill"></div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <header>
+            <h1>MUMAX <span class="axolotl-icon">⚪</span> Sistema de Registro</h1>
+            <p class="header-subtitle">Bienvenido Compañeros Ajolotes Al Museo del Ajolote</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="left-column">
+                <div class="card">
+                    <h2>Registro de Colaborador</h2>
+                    <div class="profile-image-container">
+                        <img id="profileImage" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 24 24'%3E%3Cpath fill='%23FFB6C1' d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E" 
+                             alt="Foto de perfil" class="profile-image">
+                        <input type="file" id="imageUpload" accept="image/*" class="hidden">
+                    </div>
+                    
+                    <form id="workerForm">
+                        <div class="form-group">
+                            <label for="firstName">Nombre</label>
+                            <input type="text" id="firstName" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="lastName">Apellido Paterno</label>
+                            <input type="text" id="lastName" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="motherLastName">Apellido Materno</label>
+                            <input type="text" id="motherLastName" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="age">Edad</label>
+                            <input type="number" id="age" min="18" max="80" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="workerType">Tipo de Colaborador</label>
+                            <select id="workerType" required>
+                                <option value="">Seleccione una opción</option>
+                                <option value="trabajador">Trabajador</option>
+                                <option value="practicante">Practicante</option>
+                                <option value="servicio_social">Servicio Social</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="phone">Número de Teléfono</label>
+                            <input type="tel" id="phone" required>
+                        </div>
+                        
+                        <button type="submit" id="saveWorker">Guardar Colaborador</button>
+                        <button type="button" id="updateWorker" class="btn-success hidden">Actualizar Colaborador</button>
+                        <button type="button" id="cancelEdit" class="btn-danger hidden">Cancelar</button>
+                    </form>
+                </div>
+                
+                <div class="card">
+                    <h2>Control de Asistencia</h2>
+                    <div id="attendanceAlert" class="alert hidden"></div>
+                    
+                    <div class="attendance-controls">
+                        <button id="checkIn" class="btn-success">Registrar Entrada</button>
+                        <button id="checkOut" class="btn-danger">Registrar Salida</button>
+                    </div>
+                    
+                    <div class="attendance-history">
+                        <h3>Historial de Asistencia</h3>
+                        <div id="attendanceList"></div>
+                        <div id="totalHours" class="total-hours"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="right-column">
+                <div class="card">
+                    <h2>Lista de Colaboradores</h2>
+                    <div id="workerList" class="worker-list">
+                        <!-- Los trabajadores se cargarán aquí dinámicamente -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ventana modal para trabajador individual -->
+    <div class="overlay" id="overlay"></div>
+    
+    <div class="worker-window" id="workerWindow">
+        <div class="worker-window-header">
+            <h2 id="workerWindowTitle">Detalles del Colaborador</h2>
+            <button class="close-button" id="closeWorkerWindow">&times;</button>
+        </div>
+        <div class="worker-window-content">
+            <div class="worker-detail-container">
+                <div class="worker-detail-info">
+                    <img id="detailAvatar" src="" alt="Foto de perfil" class="worker-detail-avatar">
+                    <h3 id="detailName"></h3>
+                    <p id="detailType"></p>
+                    <p id="detailAge"></p>
+                    <p id="detailPhone"></p>
+                    
+                    <div class="worker-detail-stats">
+                        <div class="stats-container">
+                            <div class="stat-card">
+                                <div class="stat-value" id="totalDays">0</div>
+                                <div class="stat-label">Días trabajados</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="totalHoursDetail">0</div>
+                                <div class="stat-label">Horas totales</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="avgHours">0</div>
+                                <div class="stat-label">Promedio por día</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="lastAttendance">-</div>
+                                <div class="stat-label">Última asistencia</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="worker-detail-controls">
+                    <div class="card">
+                        <h2>Control de Asistencia</h2>
+                        <div id="detailAttendanceAlert" class="alert hidden"></div>
+                        
+                        <div class="manual-time-form">
+                            <h3>Registro Manual</h3>
+                            <div class="time-inputs">
+                                <div class="form-group">
+                                    <label for="manualDate">Fecha</label>
+                                    <input type="date" id="manualDate">
+                                </div>
+                                <div class="form-group">
+                                    <label for="manualTimeIn">Hora de Entrada</label>
+                                    <input type="time" id="manualTimeIn">
+                                </div>
+                                <div class="form-group">
+                                    <label for="manualTimeOut">Hora de Salida</label>
+                                    <input type="time" id="manualTimeOut">
+                                </div>
+                            </div>
+                            <button id="addManualRecord" class="btn-success">Agregar Registro Manual</button>
+                        </div>
+                        
+                        <div class="detail-attendance-controls">
+                            <button id="detailCheckIn" class="btn-success">Registrar Entrada Actual</button>
+                            <button id="detailCheckOut" class="btn-danger">Registrar Salida Actual</button>
+                        </div>
+                        
+                        <div class="detail-attendance-history">
+                            <h3>Historial de Asistencia</h3>
+                            <div class="detail-attendance-item detail-attendance-header">
+                                <div>Fecha</div>
+                                <div>Entrada</div>
+                                <div>Salida</div>
+                                <div>Horas</div>
+                            </div>
+                            <div id="detailAttendanceList"></div>
+                            <div id="detailTotalHours" class="total-hours"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // El código JavaScript permanece igual que en la versión anterior
+        // Solo cambiaría algunos textos para que coincidan con el tema ajolote
+        
+        // Variables globales
+        let workers = JSON.parse(localStorage.getItem('workers')) || [];
+        let selectedWorkerId = null;
+        let editingWorkerId = null;
+        let currentWorkerWindowId = null;
+
+        // Elementos DOM
+        const workerForm = document.getElementById('workerForm');
+        const saveWorkerBtn = document.getElementById('saveWorker');
+        const updateWorkerBtn = document.getElementById('updateWorker');
+        const cancelEditBtn = document.getElementById('cancelEdit');
+        const workerList = document.getElementById('workerList');
+        const profileImage = document.getElementById('profileImage');
+        const imageUpload = document.getElementById('imageUpload');
+        const checkInBtn = document.getElementById('checkIn');
+        const checkOutBtn = document.getElementById('checkOut');
+        const attendanceList = document.getElementById('attendanceList');
+        const totalHours = document.getElementById('totalHours');
+        const attendanceAlert = document.getElementById('attendanceAlert');
+        
+        // Elementos de la ventana de trabajador
+        const overlay = document.getElementById('overlay');
+        const workerWindow = document.getElementById('workerWindow');
+        const closeWorkerWindow = document.getElementById('closeWorkerWindow');
+        const workerWindowTitle = document.getElementById('workerWindowTitle');
+        const detailAvatar = document.getElementById('detailAvatar');
+        const detailName = document.getElementById('detailName');
+        const detailType = document.getElementById('detailType');
+        const detailAge = document.getElementById('detailAge');
+        const detailPhone = document.getElementById('detailPhone');
+        const detailCheckIn = document.getElementById('detailCheckIn');
+        const detailCheckOut = document.getElementById('detailCheckOut');
+        const detailAttendanceList = document.getElementById('detailAttendanceList');
+        const detailTotalHours = document.getElementById('detailTotalHours');
+        const detailAttendanceAlert = document.getElementById('detailAttendanceAlert');
+        const addManualRecord = document.getElementById('addManualRecord');
+        const manualDate = document.getElementById('manualDate');
+        const manualTimeIn = document.getElementById('manualTimeIn');
+        const manualTimeOut = document.getElementById('manualTimeOut');
+
+        // Inicializar fecha actual en el formulario manual
+        manualDate.valueAsDate = new Date();
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', initApp);
+        workerForm.addEventListener('submit', saveWorker);
+        updateWorkerBtn.addEventListener('click', updateWorker);
+        cancelEditBtn.addEventListener('click', cancelEdit);
+        profileImage.addEventListener('click', () => imageUpload.click());
+        imageUpload.addEventListener('change', handleImageUpload);
+        checkInBtn.addEventListener('click', registerCheckIn);
+        checkOutBtn.addEventListener('click', registerCheckOut);
+        closeWorkerWindow.addEventListener('click', closeWorkerDetail);
+        overlay.addEventListener('click', closeWorkerDetail);
+        detailCheckIn.addEventListener('click', registerDetailCheckIn);
+        detailCheckOut.addEventListener('click', registerDetailCheckOut);
+        addManualRecord.addEventListener('click', addManualAttendance);
+
+        // Funciones
+        function initApp() {
+            renderWorkerList();
+            updateAttendanceControls();
+        }
+
+        function saveWorker(e) {
+            e.preventDefault();
+            
+            const worker = {
+                id: Date.now().toString(),
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                motherLastName: document.getElementById('motherLastName').value,
+                age: parseInt(document.getElementById('age').value),
+                workerType: document.getElementById('workerType').value,
+                phone: document.getElementById('phone').value,
+                profileImage: profileImage.src,
+                attendance: []
+            };
+            
+            workers.push(worker);
+            localStorage.setItem('workers', JSON.stringify(workers));
+            
+            renderWorkerList();
+            resetForm();
+            showAlert('Colaborador guardado exitosamente', 'success');
+        }
+
+        function updateWorker() {
+            if (!editingWorkerId) return;
+            
+            const workerIndex = workers.findIndex(w => w.id === editingWorkerId);
+            if (workerIndex === -1) return;
+            
+            workers[workerIndex] = {
+                ...workers[workerIndex],
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                motherLastName: document.getElementById('motherLastName').value,
+                age: parseInt(document.getElementById('age').value),
+                workerType: document.getElementById('workerType').value,
+                phone: document.getElementById('phone').value,
+                profileImage: profileImage.src
+            };
+            
+            localStorage.setItem('workers', JSON.stringify(workers));
+            
+            renderWorkerList();
+            resetForm();
+            showAlert('Colaborador actualizado exitosamente', 'success');
+            
+            // Si estamos viendo este trabajador, actualizar la ventana
+            if (currentWorkerWindowId === editingWorkerId) {
+                openWorkerDetail(editingWorkerId);
+            }
+        }
+
+        function cancelEdit() {
+            resetForm();
+        }
+
+        function resetForm() {
+            workerForm.reset();
+            profileImage.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 24 24'%3E%3Cpath fill='%23FFB6C1' d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E";
+            saveWorkerBtn.classList.remove('hidden');
+            updateWorkerBtn.classList.add('hidden');
+            cancelEditBtn.classList.add('hidden');
+            editingWorkerId = null;
+        }
+
+        function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                profileImage.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function renderWorkerList() {
+            workerList.innerHTML = '';
+            
+            if (workers.length === 0) {
+                workerList.innerHTML = '<div class="empty-state">No hay colaboradores registrados</div>';
+                return;
+            }
+            
+            workers.forEach(worker => {
+                const workerItem = document.createElement('div');
+                workerItem.className = `worker-item ${selectedWorkerId === worker.id ? 'active' : ''}`;
+                workerItem.dataset.id = worker.id;
+                
+                workerItem.innerHTML = `
+                    <img src="${worker.profileImage}" alt="Foto de ${worker.firstName}" class="worker-avatar">
+                    <div class="worker-info">
+                        <h3>${worker.firstName} ${worker.lastName} ${worker.motherLastName}</h3>
+                        <p>${getWorkerTypeText(worker.workerType)} - ${worker.age} años</p>
+                        <p>${worker.phone}</p>
+                    </div>
+                    <div class="worker-actions">
+                        <button class="btn-warning open-detail" data-id="${worker.id}">Abrir</button>
+                        <button class="edit-worker" data-id="${worker.id}">Editar</button>
+                        <button class="delete-worker" data-id="${worker.id}">Eliminar</button>
+                    </div>
+                `;
+                
+                workerItem.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('edit-worker') || 
+                        e.target.classList.contains('delete-worker') ||
+                        e.target.classList.contains('open-detail')) return;
+                    
+                    selectWorker(worker.id);
+                });
+                
+                workerList.appendChild(workerItem);
+            });
+            
+            // Agregar event listeners para los botones
+            document.querySelectorAll('.edit-worker').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    editWorker(e.target.dataset.id);
+                });
+            });
+            
+            document.querySelectorAll('.delete-worker').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    deleteWorker(e.target.dataset.id);
+                });
+            });
+            
+            document.querySelectorAll('.open-detail').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openWorkerDetail(e.target.dataset.id);
+                });
+            });
+        }
+
+        function getWorkerTypeText(type) {
+            switch(type) {
+                case 'trabajador': return 'Trabajador';
+                case 'practicante': return 'Practicante';
+                case 'servicio_social': return 'Servicio Social';
+                default: return type;
+            }
+        }
+
+        function selectWorker(id) {
+            selectedWorkerId = id;
+            renderWorkerList();
+            updateAttendanceControls();
+            renderAttendanceHistory();
+        }
+
+        function editWorker(id) {
+            const worker = workers.find(w => w.id === id);
+            if (!worker) return;
+            
+            document.getElementById('firstName').value = worker.firstName;
+            document.getElementById('lastName').value = worker.lastName;
+            document.getElementById('motherLastName').value = worker.motherLastName;
+            document.getElementById('age').value = worker.age;
+            document.getElementById('workerType').value = worker.workerType;
+            document.getElementById('phone').value = worker.phone;
+            profileImage.src = worker.profileImage;
+            
+            saveWorkerBtn.classList.add('hidden');
+            updateWorkerBtn.classList.remove('hidden');
+            cancelEditBtn.classList.remove('hidden');
+            
+            editingWorkerId = id;
+        }
+
+        function deleteWorker(id) {
+            if (!confirm('¿Está seguro de que desea eliminar este colaborador?')) return;
+            
+            workers = workers.filter(w => w.id !== id);
+            localStorage.setItem('workers', JSON.stringify(workers));
+            
+            if (selectedWorkerId === id) {
+                selectedWorkerId = null;
+                updateAttendanceControls();
+            }
+            
+            // Si estamos viendo este trabajador, cerrar la ventana
+            if (currentWorkerWindowId === id) {
+                closeWorkerDetail();
+            }
+            
+            renderWorkerList();
+            showAlert('Colaborador eliminado exitosamente', 'success');
+        }
+
+        function updateAttendanceControls() {
+            const hasSelectedWorker = selectedWorkerId !== null;
+            
+            checkInBtn.disabled = !hasSelectedWorker;
+            checkOutBtn.disabled = !hasSelectedWorker;
+            
+            if (!hasSelectedWorker) {
+                attendanceList.innerHTML = '<div class="empty-state">Seleccione un colaborador para ver su historial de asistencia</div>';
+                totalHours.textContent = '';
+            }
+        }
+
+        function registerCheckIn() {
+            if (!selectedWorkerId) return;
+            
+            const worker = workers.find(w => w.id === selectedWorkerId);
+            if (!worker) return;
+            
+            // Verificar si ya hay un registro de entrada sin salida
+            const lastRecord = worker.attendance[worker.attendance.length - 1];
+            if (lastRecord && !lastRecord.checkOut) {
+                showAlert('Ya existe un registro de entrada sin salida', 'danger');
+                return;
+            }
+            
+            const now = new Date();
+            worker.attendance.push({
+                date: now.toISOString().split('T')[0],
+                checkIn: now.toTimeString().split(' ')[0],
+                checkOut: null
+            });
+            
+            localStorage.setItem('workers', JSON.stringify(workers));
+            renderAttendanceHistory();
+            showAlert('Entrada registrada exitosamente', 'success');
+        }
+
+        function registerCheckOut() {
+            if (!selectedWorkerId) return;
+            
+            const worker = workers.find(w => w.id === selectedWorkerId);
+            if (!worker) return;
+            
+            // Verificar si hay un registro de entrada sin salida
+            const lastRecord = worker.attendance[worker.attendance.length - 1];
+            if (!lastRecord || lastRecord.checkOut) {
+                showAlert('No hay registro de entrada pendiente', 'danger');
+                return;
+            }
+            
+            const now = new Date();
+            lastRecord.checkOut = now.toTimeString().split(' ')[0];
+            
+            // Calcular horas trabajadas
+            const checkInTime = new Date(`${lastRecord.date} ${lastRecord.checkIn}`);
+            const checkOutTime = new Date(`${lastRecord.date} ${lastRecord.checkOut}`);
+            const hoursWorked = (checkOutTime - checkInTime) / (1000 * 60 * 60);
+            lastRecord.hoursWorked = hoursWorked.toFixed(2);
+            
+            localStorage.setItem('workers', JSON.stringify(workers));
+            renderAttendanceHistory();
+            showAlert('Salida registrada exitosamente', 'success');
+        }
+
+        function renderAttendanceHistory() {
+            if (!selectedWorkerId) return;
+            
+            const worker = workers.find(w => w.id === selectedWorkerId);
+            if (!worker) return;
+            
+            attendanceList.innerHTML = '';
+            
+            if (worker.attendance.length === 0) {
+                attendanceList.innerHTML = '<div class="empty-state">No hay registros de asistencia</div>';
+                totalHours.textContent = '';
+                return;
+            }
+            
+            worker.attendance.forEach(record => {
+                const attendanceItem = document.createElement('div');
+                attendanceItem.className = 'attendance-item';
+                
+                let statusHtml = '';
+                if (record.checkOut) {
+                    statusHtml = `<span class="status completed">Completado (${record.hoursWorked} hrs)</span>`;
+                } else {
+                    statusHtml = '<span class="status pending">Pendiente de salida</span>';
+                }
+                
+                attendanceItem.innerHTML = `
+                    <div class="attendance-date">${formatDate(record.date)}</div>
+                    <div class="attendance-times">
+                        <span>Entrada: ${record.checkIn}</span>
+                        ${record.checkOut ? `<span>Salida: ${record.checkOut}</span>` : ''}
+                    </div>
+                    ${statusHtml}
+                `;
+                
+                attendanceList.appendChild(attendanceItem);
+            });
+            
+            // Calcular total de horas
+            const totalWorkedHours = worker.attendance
+                .filter(record => record.hoursWorked)
+                .reduce((total, record) => total + parseFloat(record.hoursWorked), 0);
+            
+            totalHours.textContent = `Total de horas trabajadas: ${totalWorkedHours.toFixed(2)}`;
+        }
+
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('es-ES', options);
+        }
+
+        function showAlert(message, type) {
+            attendanceAlert.textContent = message;
+            attendanceAlert.className = `alert alert-${type}`;
+            attendanceAlert.classList.remove('hidden');
+            
+            setTimeout(() => {
+                attendanceAlert.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Funciones para la ventana de trabajador individual
+        function openWorkerDetail(id) {
+            const worker = workers.find(w => w.id === id);
+            if (!worker) return;
+            
+            currentWorkerWindowId = id;
+            
+            // Configurar los datos del trabajador
+            detailAvatar.src = worker.profileImage;
+            detailName.textContent = `${worker.firstName} ${worker.lastName} ${worker.motherLastName}`;
+            detailType.textContent = `Tipo: ${getWorkerTypeText(worker.workerType)}`;
+            detailAge.textContent = `Edad: ${worker.age} años`;
+            detailPhone.textContent = `Teléfono: ${worker.phone}`;
+            workerWindowTitle.textContent = `Detalles de ${worker.firstName} ${worker.lastName}`;
+            
+            // Mostrar la ventana
+            workerWindow.classList.add('active');
+            overlay.classList.add('active');
+            
+            // Renderizar la información de asistencia
+            renderDetailAttendance(id);
+        }
+
+        function closeWorkerDetail() {
+            workerWindow.classList.remove('active');
+            overlay.classList.remove('active');
+            currentWorkerWindowId = null;
+        }
+
+        function registerDetailCheckIn() {
+            if (!currentWorkerWindowId) return;
+            
+            const worker = workers.find(w => w.id === currentWorkerWindowId);
+            if (!worker) return;
+            
+            // Verificar si ya hay un registro de entrada sin salida
+            const lastRecord = worker.attendance[worker.attendance.length - 1];
+            if (lastRecord && !lastRecord.checkOut) {
+                showDetailAlert('Ya existe un registro de entrada sin salida', 'danger');
+                return;
+            }
+            
+            const now = new Date();
+            worker.attendance.push({
+                date: now.toISOString().split('T')[0],
+                checkIn: now.toTimeString().split(' ')[0],
+                checkOut: null
+            });
+            
+            localStorage.setItem('workers', JSON.stringify(workers));
+            renderDetailAttendance(currentWorkerWindowId);
+            showDetailAlert('Entrada registrada exitosamente', 'success');
+        }
+
+        function registerDetailCheckOut() {
+            if (!currentWorkerWindowId) return;
+            
+            const worker = workers.find(w => w.id === currentWorkerWindowId);
+            if (!worker) return;
+            
+            // Verificar si hay un registro de entrada sin salida
+            const lastRecord = worker.attendance[worker.attendance.length - 1];
+            if (!lastRecord || lastRecord.checkOut) {
+                showDetailAlert('No hay registro de entrada pendiente', 'danger');
+                return;
+            }
+            
+            const now = new Date();
+            lastRecord.checkOut = now.toTimeString().split(' ')[0];
+            
+            // Calcular horas trabajadas
+            const checkInTime = new Date(`${lastRecord.date} ${lastRecord.checkIn}`);
+            const checkOutTime = new Date(`${lastRecord.date} ${lastRecord.checkOut}`);
+            const hoursWorked = (checkOutTime - checkInTime) / (1000 * 60 * 60);
+            lastRecord.hoursWorked = hoursWorked.toFixed(2);
+            
+            localStorage.setItem('workers', JSON.stringify(workers));
+            renderDetailAttendance(currentWorkerWindowId);
+            showDetailAlert('Salida registrada exitosamente', 'success');
+        }
+
+        function addManualAttendance() {
+            if (!currentWorkerWindowId) return;
+            
+            const worker = workers.find(w => w.id === currentWorkerWindowId);
+            if (!worker) return;
+            
+            // Validar campos
+            if (!manualDate.value || !manualTimeIn.value) {
+                showDetailAlert('Debe ingresar al menos la fecha y hora de entrada', 'danger');
+                return;
+            }
+            
+            // Verificar si ya existe un registro para esta fecha
+            const existingRecord = worker.attendance.find(record => record.date === manualDate.value);
+            if (existingRecord) {
+                showDetailAlert('Ya existe un registro para esta fecha', 'danger');
+                return;
+            }
+            
+            // Calcular horas trabajadas si se proporciona hora de salida
+            let hoursWorked = null;
+            if (manualTimeOut.value) {
+                const checkInTime = new Date(`${manualDate.value} ${manualTimeIn.value}`);
+                const checkOutTime = new Date(`${manualDate.value} ${manualTimeOut.value}`);
+                hoursWorked = ((checkOutTime - checkInTime) / (1000 * 60 * 60)).toFixed(2);
+            }
+            
+            // Agregar el registro
+            worker.attendance.push({
+                date: manualDate.value,
+                checkIn: manualTimeIn.value,
+                checkOut: manualTimeOut.value || null,
+                hoursWorked: hoursWorked
+            });
+            
+            localStorage.setItem('workers', JSON.stringify(workers));
+            renderDetailAttendance(currentWorkerWindowId);
+            showDetailAlert('Registro manual agregado exitosamente', 'success');
+            
+            // Limpiar el formulario
+            manualTimeIn.value = '';
+            manualTimeOut.value = '';
+        }
+
+        function renderDetailAttendance(workerId) {
+            const worker = workers.find(w => w.id === workerId);
+            if (!worker) return;
+            
+            detailAttendanceList.innerHTML = '';
+            
+            if (worker.attendance.length === 0) {
+                detailAttendanceList.innerHTML = '<div class="empty-state">No hay registros de asistencia</div>';
+                detailTotalHours.textContent = '';
+                updateDetailStats(worker, 0, 0, 0, '-');
+                return;
+            }
+            
+            // Ordenar por fecha (más reciente primero)
+            const sortedAttendance = [...worker.attendance].sort((a, b) => 
+                new Date(b.date) - new Date(a.date)
+            );
+            
+            sortedAttendance.forEach(record => {
+                const attendanceItem = document.createElement('div');
+                attendanceItem.className = 'detail-attendance-item';
+                
+                attendanceItem.innerHTML = `
+                    <div>${formatDate(record.date)}</div>
+                    <div>${record.checkIn}</div>
+                    <div>${record.checkOut || '-'}</div>
+                    <div>${record.hoursWorked || '-'}</div>
+                `;
+                
+                detailAttendanceList.appendChild(attendanceItem);
+            });
+            
+            // Calcular estadísticas
+            const completedRecords = worker.attendance.filter(record => record.hoursWorked);
+            const totalWorkedHours = completedRecords.reduce((total, record) => 
+                total + parseFloat(record.hoursWorked), 0);
+            
+            const totalDays = completedRecords.length;
+            const avgHours = totalDays > 0 ? (totalWorkedHours / totalDays).toFixed(2) : 0;
+            
+            const lastRecord = sortedAttendance[0];
+            const lastAttendance = lastRecord ? formatDate(lastRecord.date) : '-';
+            
+            // Actualizar estadísticas
+            updateDetailStats(worker, totalDays, totalWorkedHours, avgHours, lastAttendance);
+            
+            detailTotalHours.textContent = `Total de horas trabajadas: ${totalWorkedHours.toFixed(2)}`;
+        }
+
+        function updateDetailStats(worker, totalDays, totalWorkedHours, avgHours, lastAttendance) {
+            document.getElementById('totalDays').textContent = totalDays;
+            document.getElementById('totalHoursDetail').textContent = totalWorkedHours.toFixed(2);
+            document.getElementById('avgHours').textContent = avgHours;
+            document.getElementById('lastAttendance').textContent = lastAttendance;
+        }
+
+        function showDetailAlert(message, type) {
+            detailAttendanceAlert.textContent = message;
+            detailAttendanceAlert.className = `alert alert-${type}`;
+            detailAttendanceAlert.classList.remove('hidden');
+            
+            setTimeout(() => {
+                detailAttendanceAlert.classList.add('hidden');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
